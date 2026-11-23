@@ -8,9 +8,10 @@ import DashboardPage from './views/DashboardPage';
 import TransactionsPage from './views/TransactionsPage';
 import Navigation from './components/Navigation';
 import AnalyticsPage from './views/AnalyticsPage';
-import BudgetPage from './views/BudgetsPage';
+
 // Ngân sách
 import type { Budget } from './models/Budget';
+import BudgetPage from './views/BudgetsPage';
 
 function App() {
   
@@ -75,6 +76,7 @@ function App() {
   const [editingTransaction, setEditingTransaction] =
   
   useState<Transaction | null>(null);
+  const [canSaveBudgets, setCanSaveBudgets] = useState(true);
   // Quản Lý Giao dịch đang chỉnh sửa
   const [budgets, setBudgets] = useState<Budget[]>(()=>{
     const savedBudgets=localStorage.getItem("Budgets");
@@ -82,19 +84,26 @@ function App() {
       try{
         const parsedBudgets=JSON.parse(savedBudgets);
         if(Array.isArray(parsedBudgets)){
-          const isValid=parsedBudgets.every((budget)=>{
+          const  validBudgets=parsedBudgets.filter((budget)=>{
             return budget!==null &&
               typeof budget==='object'&&
                typeof budget.id==='string'&&
                 typeof budget.category==='string'&&
                  typeof budget.limit==='number'&&
-                  Number.isFinite(budget.limit)&&
-                   typeof budget.month==='string';
-          })
-          if(isValid){
-            return parsedBudgets
+                  Number.isSafeInteger(budget.limit)&&
+                   budget.limit > 0&&
+                      typeof budget.month==='string';
           }
-          
+        )
+        const invalidCount = parsedBudgets.length - validBudgets.length;
+        if (invalidCount > 0) {
+          console.warn(`Đã bỏ qua ${invalidCount} ngân sách không hợp lệ trong LocalStorage.`);
+          if(localStorage.getItem("Budgets_Backup")===null){
+            localStorage.setItem("Budgets_Backup", savedBudgets);
+          }
+        }
+
+          return validBudgets
         }
       }
       catch(error)
@@ -106,7 +115,7 @@ function App() {
     return [
     {
         id: "budget-1",
-        category: "Food",
+        category: "food",
         limit: 300000,
         month: "2026-10"
     },
@@ -133,8 +142,11 @@ function App() {
 
 
   useEffect(()=>{
+    if (!canSaveBudgets) {
+        return;
+    }
     localStorage.setItem("Budgets",JSON.stringify(budgets));
-  },[budgets])
+  },[budgets,canSaveBudgets])
 
   function handleAddBudget(category:string, limit:number, month:string):boolean{
     const newBudget: Budget = {
@@ -143,16 +155,20 @@ function App() {
       limit,
       month
     }
-      const isDuplicate = budgets.some((budget) =>
+    if (limit <= 0|| !Number.isFinite(limit)||  !Number.isSafeInteger(limit)) {
+      alert("Hạn mức ngân sách không hợp lệ!");
+      return false;
+    }
+    const isDuplicate = budgets.some((budget) =>
         budget.category === newBudget.category && budget.month === newBudget.month
       );
 
-      if (isDuplicate) {
+    if (isDuplicate) {
         alert("Ngân sách cho danh mục và tháng này đã tồn tại!");
         return false;
       }
-      setBudgets((previousBudgets) => [...previousBudgets, newBudget])
-      return true;
+    setBudgets((previousBudgets) => [...previousBudgets, newBudget])
+    return true;
   }
 
     // Quản lý ngân sách đang chỉnh sửa
@@ -162,6 +178,7 @@ function App() {
   function handleEditBudget(id:string){
     const selectedBudget = budgets.find((budget) => 
       budget.id === id);
+
     if (selectedBudget) {
       setEditingBudget(selectedBudget);
     }
@@ -170,6 +187,18 @@ function App() {
   }
 
   function handleUpdateBudget(id:string, category:string, limit:number, month:string){
+    const isDuplicate = budgets.some((budget) =>
+      budget.id !== id && budget.category === category && budget.month === month
+    );
+
+    if (isDuplicate) {
+      alert("Ngân sách cho danh mục và tháng này đã tồn tại!");
+      return;
+    }
+        if (limit <= 0|| !Number.isFinite(limit)||  !Number.isSafeInteger(limit)) {
+      alert("Hạn mức ngân sách không hợp lệ!");
+      return ;
+    }
     setBudgets((prevBudgets)=>
       prevBudgets.map((budget)=>
         budget.id===id?{
@@ -179,6 +208,7 @@ function App() {
           month:month
         }:budget)
       );
+
     setEditingBudget(null)
   }
 

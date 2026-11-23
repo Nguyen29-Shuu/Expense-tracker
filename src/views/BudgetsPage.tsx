@@ -2,6 +2,7 @@ import type { Transaction } from "../models/Transaction"
 import type { Budget } from "../models/Budget"
 import '../styles/BudgetsPage.css'
 import BudgetForm from "../components/BudgetForm"
+import BudgetOverview from "../components/BudgetOverview"
 import { useState } from "react";
 
 
@@ -43,9 +44,8 @@ function BudgetsPage(props:BudgetsPageProps){
         budgetSummary:
         budgetSummary.filter((budget)=>
             budget.month===selectedMonth
-        );
-
-
+        );   
+    
     return(
         <div>
             <BudgetForm onAddBudget={props.onAddBudget} editingBudget={props.editingBudget} 
@@ -66,6 +66,7 @@ function BudgetsPage(props:BudgetsPageProps){
                     ))}
                 </select>
             </div>
+            <BudgetOverview   filteredBudgets={filteredBudgets} />
             <div className="content-section budget-content">
                 <div className="budget-section">
                     {filteredBudgets.length===0 ?
