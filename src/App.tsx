@@ -13,6 +13,12 @@ import AnalyticsPage from './views/AnalyticsPage';
 import type { Budget } from './models/Budget';
 import BudgetPage from './views/BudgetsPage';
 
+interface BudgetLoadResult{
+  budgets: Budget[];
+  canSave: boolean;
+  needsBackup:boolean;
+}
+
 function App() {
   
   const [transactions, setTransactions] = useState<Transaction[]>(()=>{
@@ -76,79 +82,156 @@ function App() {
   const [editingTransaction, setEditingTransaction] =
   
   useState<Transaction | null>(null);
-  const [canSaveBudgets, setCanSaveBudgets] = useState(true);
-  // Quản Lý Giao dịch đang chỉnh sửa
-  const [budgets, setBudgets] = useState<Budget[]>(()=>{
-    const savedBudgets=localStorage.getItem("Budgets");
-    if(savedBudgets!==null){
-      try{
-        const parsedBudgets=JSON.parse(savedBudgets);
-        if(Array.isArray(parsedBudgets)){
-          const  validBudgets=parsedBudgets.filter((budget)=>{
-            return budget!==null &&
-              typeof budget==='object'&&
-               typeof budget.id==='string'&&
-                typeof budget.category==='string'&&
-                 typeof budget.limit==='number'&&
-                  Number.isSafeInteger(budget.limit)&&
-                   budget.limit > 0&&
-                      typeof budget.month==='string';
-          }
-        )
-        const invalidCount = parsedBudgets.length - validBudgets.length;
+  // const [canSaveBudgets, setCanSaveBudgets] = useState<BudgetLoadResult>({budgets:[],canSave:true});
+  function loadBudgets(): BudgetLoadResult{
+    try{
+      const validBuget=localStorage.getItem("Budgets");
+      if(validBuget===null){
+        return{
+          budgets:[],
+          canSave:true,
+          needsBackup:false
+        }
+      }
+      const parsedBudgets=JSON.parse(validBuget);
+      if(Array.isArray(parsedBudgets)){
+        const validBugets=parsedBudgets.filter((budgets)=>{
+          return budgets!==null &&
+            typeof budgets==='object'&&
+              typeof budgets.id==='string'&&
+              typeof budgets.category==='string'&&
+                typeof budgets.limit==='number'&&
+                Number.isSafeInteger(budgets.limit)&&
+                  budgets.limit > 0&&
+                    typeof budgets.month==='string';
+        }
+      )
+        const invalidCount = parsedBudgets.length - validBugets.length;
         if (invalidCount > 0) {
           console.warn(`Đã bỏ qua ${invalidCount} ngân sách không hợp lệ trong LocalStorage.`);
-          if(localStorage.getItem("Budgets_Backup")===null){
-            localStorage.setItem("Budgets_Backup", savedBudgets);
+
+        return {
+            budgets: validBugets,
+            canSave: false,
+            needsBackup:true
+        };
+        }
+        else{
+          return{
+            budgets:validBugets,
+            canSave:true,
+            needsBackup:false
           }
         }
+      }
+    }
+    catch(error)
+    {
+      console.error("Không thể đọc dữ liệu LocalStorage:", error);
+    }
+    return{
+      budgets:[],
+      canSave:false,
+      needsBackup:false
+    }
 
-          return validBudgets
+  }
+  const [budgetData, setBudgetData]=
+    useState<BudgetLoadResult>(()=>loadBudgets())
+
+  const budgets = budgetData.budgets;
+  function setBudgets(
+    newBudgets: React.SetStateAction<Budget[]>
+    ) {
+        setBudgetData((prev)=>({
+          ...prev,
+          budgets:typeof newBudgets==="function"
+          ? newBudgets(prev.budgets)
+          : newBudgets
+        }));
+    }
+
+  function backupBudgets(savedBudgets: string): boolean {
+      // Kiểm tra bản backup hiện tại
+      try{
+        const budget_backup=localStorage.getItem("Budgets_Backup")
+        if (savedBudgets===budget_backup)
+        // Nếu đã có bản giống nhau → true
+        {
+          return true
+        }
+        // Nếu chưa có → thử lưu bản backup mới
+        if(budget_backup===null){
+          try{
+            localStorage.setItem("Budgets_Backup", savedBudgets)
+          }
+          catch(error){
+            console.error("Backup thất bại:", error)
+            return false
+          }
+          // Nếu lưu thành công → true
+          return true
         }
       }
-      catch(error)
-      {
-        console.error("Không thể đọc dữ liệu LocalStorage:", error);
+      catch(error){
+        console.log(error)
+      }
+      
+      // Nếu lưu thất bại → false
+      return false
+  }
+
+    useEffect(() => {
+      if (!budgetData.canSave || budgetData.needsBackup) {
+          return;
       }
 
-    }
-    return [
-    {
-        id: "budget-1",
-        category: "food",
-        limit: 300000,
-        month: "2026-10"
-    },
-    {
-        id: "budget-2",
-        category: "transport",
-        limit: 500000,
-        month: "2026-10"
-    },
-    {
-        id: "budget-3",
-        category: "housing",
-        limit: 2500000,
-        month: "2026-10"
-    },
-    {
-        id: "budget-4",
-        category: "food",
-        limit: 3000000,
-        month: "2026-11"
-    }
-  ];
-  });
-
+      try {
+          localStorage.setItem(
+              "Budgets",
+              JSON.stringify(budgetData.budgets)
+          );
+      } catch (error) {
+          console.error("Không thể lưu ngân sách:", error);
+      }
+  }, [
+      budgetData.budgets,
+      budgetData.canSave,
+      budgetData.needsBackup
+  ]);
 
   useEffect(()=>{
-    if (!canSaveBudgets) {
-        return;
+    if(!budgetData.needsBackup)
+      return;
+    try{
+      const budgetsRoot=localStorage.getItem("Budgets");
+      if (budgetsRoot === null) {
+          return;
+      }
+      const backupSuccess = backupBudgets(budgetsRoot);
+      if(backupSuccess)
+      {
+        setBudgetData((prev)=>({
+          ...prev,
+          canSave:true,
+          needsBackup:false
+        }));
+      }
     }
-    localStorage.setItem("Budgets",JSON.stringify(budgets));
-  },[budgets,canSaveBudgets])
+    catch(error)
+    {
+      console.log(error)
+    }
+  },[budgetData.needsBackup])
+
 
   function handleAddBudget(category:string, limit:number, month:string):boolean{
+    
+    if(!budgetData.canSave || budgetData.needsBackup){
+      alert("Dữ liệu ngân sách chưa an toàn để lưu!")
+      return false;
+    }
+
     const newBudget: Budget = {
       id: crypto.randomUUID(),
       category,
@@ -187,6 +270,10 @@ function App() {
   }
 
   function handleUpdateBudget(id:string, category:string, limit:number, month:string){
+    if(!budgetData.canSave || budgetData.needsBackup){
+      alert("Dữ liệu ngăn sách chưa an toàn để cập nhật!");
+      return;
+    }
     const isDuplicate = budgets.some((budget) =>
       budget.id !== id && budget.category === category && budget.month === month
     );
@@ -217,6 +304,10 @@ function App() {
   }
 
   function handleDeleteBudget(id:string){
+    if(!budgetData.canSave || budgetData.needsBackup){
+      alert("Dữ liệu chưa an toàn để xóa!")
+      return
+    }
     const confirmed = window.confirm("Bạn có chắc muốn xóa?");
     if (!confirmed) {
       return;
