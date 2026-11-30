@@ -460,6 +460,11 @@ function App() {
       "Transactions",JSON.stringify(transactions) );
   },[transactions])
 
+  //
+  useEffect(()=>{
+    document.documentElement.setAttribute("data-theme",setting.theme)
+  },[setting.theme])
+
 
 
   return (
@@ -477,6 +482,7 @@ function App() {
             totalExpense={totalExpense}
             totalIncome={totalIncome}
             balance={balance}
+            currency={setting.currency}
           />}
         />
         <Route path="/transactions" element={
@@ -487,11 +493,14 @@ function App() {
             editingTransaction={editingTransaction}
             onCancelEdit={handleCancelEdit}
             onAddTransaction={handleAddTransaction}
-            onUpdateTransaction={handleUpdateTransaction}/>}
+            onUpdateTransaction={handleUpdateTransaction}
+            currency={setting.currency}
+            />}
           />
         <Route path="/analytics" 
           element={<AnalyticsPage 
             transactions={transactions}
+            currency={setting.currency}
           />}/>
         {/* //Page Ngân sách */}
         <Route path="/budgets"
@@ -505,6 +514,7 @@ function App() {
             onUpdateBudget={handleUpdateBudget}
             onCancelEditBudget={handleCancelEditBudget}
             onDeleteBudget={handleDeleteBudget}
+            currency={setting.currency}
           />}
         />
         <Route path='/settings'

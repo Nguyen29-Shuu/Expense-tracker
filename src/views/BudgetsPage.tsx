@@ -4,6 +4,8 @@ import '../styles/BudgetsPage.css'
 import BudgetForm from "../components/BudgetForm"
 import BudgetOverview from "../components/BudgetOverview"
 import { useState } from "react";
+import type { Currency } from "../models/Setting"
+import formatCurrency from "../utils/formatCurrency"
 
 
 interface BudgetsPageProps{
@@ -16,6 +18,7 @@ interface BudgetsPageProps{
     onUpdateBudget: (id: string, category: string, limit: number, month: string) => void;
     onCancelEditBudget: () => void;
     onDeleteBudget: (id:string)=>void;
+    currency:Currency
 }
 
 function BudgetsPage(props:BudgetsPageProps){
@@ -52,6 +55,7 @@ function BudgetsPage(props:BudgetsPageProps){
                  onUpdateBudget={props.onUpdateBudget}
                  onCancelEditBudget={props.onCancelEditBudget}
                  onDeleteBudget={props.onDeleteBudget}
+                 currency={props.currency}
                  />
             <h1>Ngân sách</h1>
             <p>Quản lý ngân sách của bạn theo từng danh mục</p>
@@ -66,7 +70,7 @@ function BudgetsPage(props:BudgetsPageProps){
                     ))}
                 </select>
             </div>
-            <BudgetOverview   filteredBudgets={filteredBudgets} />
+            <BudgetOverview   filteredBudgets={filteredBudgets} currency={props.currency} />
             <div className="content-section budget-content">
                 <div className="budget-section">
                     {filteredBudgets.length===0 ?
@@ -79,9 +83,9 @@ function BudgetsPage(props:BudgetsPageProps){
                                     <h3>{budget.category}</h3>
                                     <p>Tỷ lệ: {budget.percentage.toFixed(1)}%</p>
                                 </div>
-                                <p>Giới hạn: {budget.limit.toLocaleString("vi-VN")}</p>
+                                <p>Giới hạn: {formatCurrency(budget.limit,props.currency)}</p>
                                 <p>Tháng: {budget.month}</p>
-                                <p>Đã chi: {budget.spent.toLocaleString("vi-VN")}</p>
+                                <p>Đã chi: {formatCurrency(budget.spent,props.currency)}</p>
                                 <div className="progress-bar">
                                     <div className="progress" style={{
                                         width:`${Math.min(100, budget.percentage)}%`,

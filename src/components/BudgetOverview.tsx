@@ -1,9 +1,12 @@
 import type { Budget } from "../models/Budget"
+import type { Currency } from "../models/Setting";
 import '../styles/BudgetOverview.css'
+import formatCurrency from "../utils/formatCurrency";
 
 interface BudgetOverviewProps {
 
     filteredBudgets: BudgetSummary[];
+    currency:Currency
 }
 
 export interface BudgetSummary extends Budget {
@@ -28,16 +31,16 @@ function BudgetOverview(props: BudgetOverviewProps) {
             <div className="budget-overview">
                 <div className="budget-overview-item">
                     <h4>Total Budget</h4>
-                    <p>{totalBudget.toLocaleString("vi-VN")} VND</p>
+                    <p>{formatCurrency(totalBudget,props.currency)} </p>
                 </div>
                 <div className="budget-overview-item">
                     <h4>Total Spent</h4>
-                    <p>{totalSpent.toLocaleString("vi-VN")} VND</p>
+                    <p>{formatCurrency(totalSpent,props.currency)} </p>
                 </div>
                 <div className="budget-overview-item">
                     <h4>Remaining</h4>
                     <p style={{ color: color }}>
-                        {remaining.toLocaleString("vi-VN")} VND
+                        {formatCurrency(remaining,props.currency)} 
                     </p>
                 </div>
                 <div className="budget-overview-item">

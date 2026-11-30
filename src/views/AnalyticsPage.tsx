@@ -1,8 +1,11 @@
 import '../styles/AnalyticsPage.css'
 import type { Transaction } from '../models/Transaction'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,Cell,PieChart,Pie,Legend } from 'recharts';
+import type { Currency } from '../models/Setting';
+import formatCurrency from '../utils/formatCurrency';
 interface AnalyticsPageProps{
     transactions:Transaction[];
+    currency:Currency
 }
 
 function AnalyticsPage(props:AnalyticsPageProps){
@@ -71,7 +74,7 @@ function AnalyticsPage(props:AnalyticsPageProps){
                     />
                     <Tooltip 
                         formatter={(value)=>{
-                            return `${Number(value).toLocaleString('vi-VN')} ₫`
+                            return `${formatCurrency(Number(value),props.currency)} `
                         }}
                     />
                 </BarChart> 
@@ -90,7 +93,7 @@ function AnalyticsPage(props:AnalyticsPageProps){
                     />
                     <Tooltip 
                         formatter={(value)=>{
-                            return `${Number(value).toLocaleString('vi-VN')} ₫`
+                            return `${formatCurrency(Number(value),props.currency)}`
                         }}
                     />
                 </BarChart>
@@ -120,7 +123,7 @@ function AnalyticsPage(props:AnalyticsPageProps){
                         {/* Hiển thị số tiền khi di chuột */}
                         <Tooltip
                         formatter={(value) =>
-                            `${Number(value).toLocaleString('vi-VN')} ₫`
+                            `${formatCurrency(Number(value),props.currency)} `
                         }
                         />
 

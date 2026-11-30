@@ -6,8 +6,11 @@ interface TransactionFormProps{
     editingTransaction :Transaction| null,
     onUpdateTransaction: (id:string,title:string, amount:number, type:'income'|'expense',category:string)=>void;
     onCancelEdit: () => void;
+    currency:Currency
 }
 import '../styles/TransactionForm.css'
+import type { Currency } from '../models/Setting';
+import formatCurrency from '../utils/formatCurrency';
 
 function TransactionForm(props:TransactionFormProps){
 
@@ -67,7 +70,7 @@ function TransactionForm(props:TransactionFormProps){
             setAmount('')
             return
         }
-        setAmount(Number(numericValue).toLocaleString('vi-VN').replaceAll('.',' '))
+        setAmount(formatCurrency(Number(numericValue),props.currency))
     }
 
     useEffect(()=>{

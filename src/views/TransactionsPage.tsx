@@ -1,6 +1,7 @@
 import type { Transaction } from "../models/Transaction"
 import TransactionItem from "../components/TransactionItem";
 import TransactionForm from "../components/TransactionForm";
+import type { Currency } from "../models/Setting";
 interface TransactionsPageProps {
   transactions: Transaction[];
   onDelete:(id:string)=>void;
@@ -8,7 +9,8 @@ interface TransactionsPageProps {
   editingTransaction:Transaction|null;
   onCancelEdit:()=>void;
   onAddTransaction:(title:string, amount:number,type:'income'|'expense',category:string)=>void;
-  onUpdateTransaction:(id:string,title:string,amount:number,type:'income'|'expense',category:string)=>void
+  onUpdateTransaction:(id:string,title:string,amount:number,type:'income'|'expense',category:string)=>void;
+  currency:Currency
 }
 
 function TransactionsPage(props:TransactionsPageProps){
@@ -22,6 +24,7 @@ function TransactionsPage(props:TransactionsPageProps){
                         onCancelEdit={props.onCancelEdit}
                         onAddTransaction={props.onAddTransaction}
                         onUpdateTransaction={props.onUpdateTransaction}
+                        currency={props.currency}
                     />
                 </div>
                 <div className="transaction-section">
@@ -31,6 +34,7 @@ function TransactionsPage(props:TransactionsPageProps){
                             transaction={trasaction}
                             onDelete={props.onDelete}
                             onEdit={props.onEdit}
+                            currency={props.currency}
                         />
                     ))}
                 </div>

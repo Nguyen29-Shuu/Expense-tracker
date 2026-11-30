@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { type Budget} from '../models/Budget';
 import '../styles/BudgetForm.css'
+import type { Currency } from '../models/Setting';
+import formatCurrency from '../utils/formatCurrency';
 
 interface BudgetFormProps{
     onAddBudget:(category:string, limit:number, month:string)=>boolean;
@@ -8,6 +10,7 @@ interface BudgetFormProps{
     onUpdateBudget: (id:string, category:string, limit:number, month:string)=>void;
     onCancelEditBudget: () => void;
     onDeleteBudget: (id:string)=>void;
+    currency:Currency
 }
 
 
@@ -59,11 +62,25 @@ function BudgetForm(props:BudgetFormProps){
         setLimit("")
         setMonth("")
     }
+    function handleLimitChange(value: string) {
+        const numericValue = value.replace(/\D/g, "");
+
+        if (numericValue === "") {
+            setLimit("");
+            return;
+        }
+
+        setLimit(
+            Number(numericValue)
+                .toLocaleString("vi-VN")
+                .replaceAll(".", " ")
+        );
+    }
 
     useEffect(() => {
         if (props.editingBudget !== null) {
             setCategory(props.editingBudget.category);
-            setLimit(props.editingBudget.limit.toString());
+            setLimit(formatCurrency(props.editingBudget.limit,props.currency));
             setMonth(props.editingBudget.month);
         } else {
             setCategory("");
@@ -96,12 +113,13 @@ function BudgetForm(props:BudgetFormProps){
                 <div className="form-group">
                     <label htmlFor="limit">Số tiền</label>
                     <input
-                        type="number"
+                        type="text"
                         id="limit"
-                        placeholder="Nhập số tiền"
+                        placeholder="0"
+                        inputMode="numeric"
                         value={limit}
-                        onChange={
-                            (e)=>setLimit(e.target.value)
+                        name='limit'
+                        onChange={(e) => handleLimitChange(e.target.value)
                         }>
                     </input>
                 </div>

@@ -1,27 +1,27 @@
 interface DashboardProps{
     totalIncome:number;
     totalExpense:number;
-    balance:number
+    balance:number;
+    currency:Currency
 }
+import type { Currency } from "../models/Setting";
 import "../styles/Dashboard.css"
+import formatCurrency from "../utils/formatCurrency"
 
 function Dashboard(props:DashboardProps){
-    const TIncome=new Intl.NumberFormat('vi-VN').format(props.totalIncome)
-    const TExpense=new Intl.NumberFormat('vi-VN').format(props.totalExpense)
-    const Balance=new Intl.NumberFormat('vi-VN').format(props.balance)
     return(
         <div className="dashboard-grid">
             <div className="dashboard-card income-card">
                 <p className="card-title">Total Income</p>
-                <p className="card-amount">{TIncome} ₫</p>
+                <p className="card-amount">{formatCurrency(props.totalIncome,props.currency)} </p>
             </div>
             <div className="dashboard-card expense-card">
                 <p className="card-title">Total Expense</p>
-                <p className="card-amount"> {TExpense} ₫ </p>
+                <p className="card-amount"> {formatCurrency(props.totalExpense,props.currency)} </p>
             </div>
             <div className="dashboard-card balance-card">
                 <p className="card-title">Balance</p>
-                <p className="card-amount">{Balance} ₫</p>
+                <p className="card-amount">{formatCurrency(props.balance,props.currency)} </p>
             </div>
         </div>
 

@@ -1,47 +1,123 @@
-import {type Setting ,type Currency,type Theme} from '../models/Setting'
 
-interface SettingsPageProps{
-    settings:Setting;
-    onUpdateSettings:(newSetting:Setting)=>void
+import type { Setting, Currency, Theme } from '../models/Setting';
+import formatCurrency from '../utils/formatCurrency';
+import '../styles/SettingsPage.css';
+
+interface SettingsPageProps {
+    settings: Setting;
+    onUpdateSettings: (newSetting: Setting) => void;
 }
 
-function SettingsPage(props: SettingsPageProps){
+function SettingsPage(props: SettingsPageProps) {
+    return (
+        <div className="settings-page">
 
-    
+            <div className="settings-header">
+                <h1>Settings</h1>
+                <p>Manage your application preferences.</p>
+            </div>
 
+            {/* Currency Settings */}
+            <section className="settings-card">
+                <div className="settings-card-header">
+                    <span className="settings-icon">💰</span>
+                    <div>
+                        <h2>Currency Settings</h2>
+                        <p>Choose your preferred currency format.</p>
+                    </div>
+                </div>
 
-    return(
-        <div>
-            <h1>Settings</h1>
-            <p>Manage your application preferences</p>
-            <form action="">
-                <div className='form-group'>
-                    <label htmlFor="Currency">Currency</label>
-                    <select name="Currency" id="Currency" value={props.settings.currency}
-                    onChange={(e)=>props.onUpdateSettings({
-                        ...props.settings,
-                        currency:e.target.value as Currency
-                    })}>
-                        <option value="VND">VND</option>
-                        <option value="USD">USD</option>
-                        <option value="EUR">EUR</option>
+                <div className="settings-form-group">
+                    <label htmlFor="Currency">Default currency</label>
+
+                    <select
+                        id="Currency"
+                        value={props.settings.currency}
+                        onChange={(e) => props.onUpdateSettings({
+                            ...props.settings,
+                            currency: e.target.value as Currency
+                        })}
+                    >
+                        <option value="VND">VND - Vietnamese Dong</option>
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
                     </select>
                 </div>
 
-                <div className='form-group'>
-                    <label htmlFor="Theme">Theme</label>
-                    <select name="Theme" id="Theme" value={props.settings.theme}
-                    onChange={(e)=>props.onUpdateSettings({
-                        ...props.settings,
-                        theme:e.target.value as Theme
-                    })}>
-                        <option value="light">light</option>
-                        <option value="dark">dark</option>
-                    </select>
+                <div className="settings-preview">
+                    <span>Currency preview</span>
+                    <strong>
+                        {formatCurrency(1500000, props.settings.currency)}
+                    </strong>
+                    <small>
+                        Display format only, not exchange rate conversion.
+                    </small>
                 </div>
-            </form>
+            </section>
+
+            {/* Appearance Settings */}
+            <section className="settings-card">
+                <div className="settings-card-header">
+                    <span className="settings-icon">🎨</span>
+                    <div>
+                        <h2>Appearance</h2>
+                        <p>Customize your application theme.</p>
+                    </div>
+                </div>
+
+                <div className="settings-theme-grid">
+                    {(["light", "dark"] as Theme[]).map((theme) => (
+                        <button
+                            key={theme}
+                            type="button"
+                            aria-pressed={props.settings.theme === theme}
+                            className={`settings-theme-option ${
+                                props.settings.theme === theme ? "active" : ""
+                            }`}
+                            onClick={() => props.onUpdateSettings({
+                                ...props.settings,
+                                theme: theme
+                            })}
+                        >
+                            <div className={`theme-preview theme-preview-${theme}`}>
+                                <div className="theme-preview-sidebar">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+
+                                <div className="theme-preview-content">
+                                    <div className="theme-preview-heading"></div>
+
+                                    <div className="theme-preview-grid">
+                                        <span></span>
+                                        <span></span>
+                                    </div>
+
+                                    <div className="theme-preview-panel"></div>
+                                </div>
+                            </div>
+
+                            <div className="theme-option-label">
+                                <span>
+                                    {theme === "light" ? "☀️ Light Mode" : "🌙 Dark Mode"}
+                                </span>
+
+                                <span className="theme-indicator">
+                                    {props.settings.theme === theme ? "✓" : ""}
+                                </span>
+                            </div>
+                        </button>
+                    ))}
+                </div>
+            </section>
+
+            <div className="settings-footer">
+                Changes are saved automatically on this device.
+            </div>
+
         </div>
-    )
+    );
 }
 
-export default SettingsPage
+export default SettingsPage;
