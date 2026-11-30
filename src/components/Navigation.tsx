@@ -20,6 +20,10 @@ function Navigation(){
                 to="/budgets" end>
                     Budgets
             </NavLink>
+            <NavLink className={({isActive})=> isActive ?"active":""}
+                to="/settings" end>
+                    Settings
+            </NavLink>
         </nav>
     )
 }   

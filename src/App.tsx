@@ -13,11 +13,16 @@ import AnalyticsPage from './views/AnalyticsPage';
 import type { Budget } from './models/Budget';
 import BudgetPage from './views/BudgetsPage';
 
+import {type Setting,DEFAULT_SETTINGS} from './models/Setting'
+import SettingsPage from './views/SettingsPage'
+
 interface BudgetLoadResult{
   budgets: Budget[];
   canSave: boolean;
   needsBackup:boolean;
 }
+
+
 
 function App() {
   
@@ -392,6 +397,62 @@ function App() {
   }
 
 
+
+  //Setting
+  const [setting, setsetting]=useState<Setting>(()=>LoadSetting());
+
+  function handleUpdateSettings(newSetting:Setting){
+    setsetting(newSetting)
+  }
+
+  function LoadSetting():Setting{
+      try{
+          const getSetting=localStorage.getItem("Settings")
+          if(getSetting===null)
+          {
+              return DEFAULT_SETTINGS
+          }
+          const parsedSetting:unknown=JSON.parse(getSetting)
+          if (
+              typeof parsedSetting !== "object" ||
+              parsedSetting === null ||
+              Array.isArray(parsedSetting)||
+              !("currency" in parsedSetting)||
+              !("theme" in parsedSetting)
+          ) {
+              return DEFAULT_SETTINGS;
+          }
+          if( (parsedSetting.currency!=="VND"&&
+              parsedSetting.currency!=="USD"&&
+              parsedSetting.currency!=="EUR"  )||(parsedSetting.theme!== "light" &&
+              parsedSetting.theme!=="dark"))
+          {
+              return DEFAULT_SETTINGS
+          }
+          return{
+              currency:parsedSetting.currency,
+              theme:parsedSetting.theme
+          };
+      }   
+      catch(error)
+      {
+          console.log(error)
+      }
+      return DEFAULT_SETTINGS
+   }
+   useEffect(()=>{
+    try{
+      localStorage.setItem(
+        "Settings",JSON.stringify(setting)
+      )
+    }
+    catch(error)
+    {
+      console.log(error)
+    }
+   },[setting])
+
+
   //Usereffect
   useEffect(()=>{
     //Local Storage
@@ -444,6 +505,12 @@ function App() {
             onUpdateBudget={handleUpdateBudget}
             onCancelEditBudget={handleCancelEditBudget}
             onDeleteBudget={handleDeleteBudget}
+          />}
+        />
+        <Route path='/settings'
+         element={<SettingsPage 
+            settings={setting}
+            onUpdateSettings={handleUpdateSettings}
           />}
         />
       </Routes>
