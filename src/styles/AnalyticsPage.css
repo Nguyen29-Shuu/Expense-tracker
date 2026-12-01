@@ -13,6 +13,9 @@
 /* Phụ đề mô tả */
 .chart-header p {
     font-size: 14px;
-    color: #64748b;
+    color: var(--text-h);
     line-height: 1.5;
+}
+.recharts-pie-label-text {
+    fill: var(--text-h);
 }

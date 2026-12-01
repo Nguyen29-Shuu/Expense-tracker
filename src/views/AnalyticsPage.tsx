@@ -9,6 +9,21 @@ interface AnalyticsPageProps{
 }
 
 function AnalyticsPage(props:AnalyticsPageProps){
+
+    const tooltipContentStyle = {
+    backgroundColor: "var(--card-bg)",
+    border: "1px solid var(--border)",
+    borderRadius: "8px"
+    };
+
+    const tooltipLabelStyle = {
+            color: "var(--text-h)"
+    };
+
+    const tooltipItemStyle = {
+            color: "var(--text)"
+    };
+
     const totalIncome= props.transactions.filter((transaction)=>
         transaction.type==='income')
          .reduce((sum,transaction)=>transaction.amount+sum,0)
@@ -49,7 +64,12 @@ function AnalyticsPage(props:AnalyticsPageProps){
         {name:"Chi tiêu",amount:totalExpense}
     ]
     // Danh sách màu dành cho biểu đồ tròn
-    const COLORS = ["#16a34a", "#2563eb", "#f59e0b", "#dc2626"];
+    const COLORS = [
+        "var(--success-color)",
+        "var(--primary-color)",
+        "var(--warning-color)",
+        "var(--danger-color)"
+    ];
     return(
         <div>
             <div className="chart-header">
@@ -58,21 +78,28 @@ function AnalyticsPage(props:AnalyticsPageProps){
             </div>
             <ResponsiveContainer width="100%" height={300}>
                 <BarChart  data={chartData}>
-                    <XAxis dataKey="name"/>
+                    <XAxis  dataKey="name"
+                        tick={{ fill: "var(--text)" }}
+                        stroke="var(--border)"/>
                     <Bar dataKey="amount"  name="Số tiền">
                         {
                             chartData.map((item)=>(
                                 <Cell
                                     key={item.name}
-                                    fill={item.name==="Thu nhập"?"#16a34a":"#dc2626"}
+                                    fill={item.name==="Thu nhập"?"var(--success-color)":"var(--danger-color)"}
                                 />
                             ))
                         }
                     </Bar>
-                    <YAxis 
-                        tickFormatter={(value)=>`${value /1000000}M`}
+                    <YAxis
+                        tickFormatter={(value) => `${value / 1000}K`}
+                        tick={{ fill: "var(--text)" }}
+                        stroke="var(--border)"
                     />
-                    <Tooltip 
+                    <Tooltip
+                        contentStyle={tooltipContentStyle}
+                        labelStyle={tooltipLabelStyle}
+                        itemStyle={tooltipItemStyle}
                         formatter={(value)=>{
                             return `${formatCurrency(Number(value),props.currency)} `
                         }}
@@ -86,12 +113,20 @@ function AnalyticsPage(props:AnalyticsPageProps){
             {/* Biểu đồ của Category  */}
             <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={categoryChartData}>
-                    <XAxis dataKey="name"/>
-                    <Bar dataKey="amount" name="Số tiền" fill='#dc2626'/>
-                    <YAxis 
-                        tickFormatter={(value)=>`${value /1000}K`}
+                    <XAxis  dataKey="name"
+                        tick={{ fill: "var(--text)" }}
+                        stroke="var(--border)"/>
+                    <Bar dataKey="amount" name="Số tiền" fill='var(--danger-color)'/>
+                    <YAxis
+                        tickFormatter={(value) => `${value / 1000}K`}
+                        tick={{ fill: "var(--text)" }}
+                        stroke="var(--border)"
                     />
                     <Tooltip 
+                        contentStyle={tooltipContentStyle}
+                        labelStyle={tooltipLabelStyle}
+                        itemStyle={tooltipItemStyle}
+
                         formatter={(value)=>{
                             return `${formatCurrency(Number(value),props.currency)}`
                         }}
@@ -122,13 +157,22 @@ function AnalyticsPage(props:AnalyticsPageProps){
                         </Pie>
                         {/* Hiển thị số tiền khi di chuột */}
                         <Tooltip
-                        formatter={(value) =>
-                            `${formatCurrency(Number(value),props.currency)} `
-                        }
+                        contentStyle={tooltipContentStyle}
+                        labelStyle={tooltipLabelStyle}
+                        itemStyle={tooltipItemStyle}
+                            formatter={(value) =>
+                                `${formatCurrency(Number(value),props.currency)} `
+                            }
                         />
 
                         {/* Hiển thị chú giải tên danh mục và màu sắc */}
-                        <Legend />
+                        <Legend
+                            formatter={(value) => (
+                                <span style={{ color: "var(--text-h)" }}>
+                                    {value}
+                                </span>
+                            )}
+                        />
                     </PieChart>
                 </ResponsiveContainer>):(
                     <p>Chưa có dữ liệu chi tiêu</p>

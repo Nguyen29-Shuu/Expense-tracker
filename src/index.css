@@ -31,6 +31,7 @@
   --success-color:#16a34a;
   --danger-color:#dc2626;
   --hover-bg:#f1f5f9;
+  --warning-color: #d97706;
 
   @media (max-width: 1024px) {
     font-size: 16px;
@@ -57,6 +58,7 @@ html[data-theme="dark"]{
   --success-color:#22c55e;
   --danger-color:#f87171;
   --hover-bg:#334155;
+  --warning-color: #d97706;
 
   color-scheme: dark;
     

@@ -1,12 +1,40 @@
-.budget-overview{
-    display:	grid;
-    grid-template-columns:repeat(4, minmax(0, 1fr));
-    gap:	20px;
+
+.budget-overview {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
     padding: 20px;
 }
-.budget-overview-item{
-    background-color:#FFFFFF;
+
+.budget-overview-item {
+    background-color: var(--card-bg);
     padding: 20px;
     border-radius: 12px;
-    border: 1px solid #E2E8F0;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    min-width: 0;
+
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.budget-overview-item:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary-color);
+}
+
+.budget-overview-item h4 {
+    color: var(--text-h);
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+.budget-overview-item p {
+    color: var(--text-h);
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    overflow-wrap: anywhere;
 }

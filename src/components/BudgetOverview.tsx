@@ -22,7 +22,7 @@ function BudgetOverview(props: BudgetOverviewProps) {
     const totalSpent = props.filteredBudgets.reduce((total, budget) => total + budget.spent, 0);
     const remaining = totalBudget - totalSpent;
     const overBudget = props.filteredBudgets.filter((budget) => budget.spent > budget.limit).length; 
-    const color = remaining < 0 ? 'red' : 'green';
+    const color = remaining < 0 ? 'var(--danger-color)' : 'var(--success-color)';
   
 
     return(

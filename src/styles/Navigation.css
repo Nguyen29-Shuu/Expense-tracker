@@ -9,13 +9,13 @@
     text-decoration: none;
     padding: 10px 18px;
     border-radius: 8px;
-    color: #475569;
+    color: var(--text);
     font-weight: 500;
     transition: 0.2s;
 }
 
 .navigation a.active {
-    background-color: #2563eb;
-    color: white;
+    background-color:var(--card-bg);
+    color: var(--text);
     font-weight: 600;
 }

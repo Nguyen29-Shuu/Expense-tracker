@@ -1,69 +1,120 @@
-.form-group{
-    display: flex;
-    flex-direction: column;
-    gap:8px
+
+/* ===== BUDGET FORM ===== */
+
+.budget-form {
+    background-color: var(--card-bg);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 12px;
+
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
 }
 
-.budget-form{
-    background-color: aliceblue;
-    padding: 24px;
-    box-shadow: 0 4px 12px gba(0,0,0,0.08);
-    width: 100%;
-    border-radius: 12px;
+.budget-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
 }
+
+/* ===== LABEL ===== */
+
+.budget-form label {
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--text-h);
+    padding: 3px;
+}
+
+/* ===== INPUT & SELECT ===== */
 
 .budget-form input,
 .budget-form select {
     width: 100%;
-    box-shadow: 0 4px 12px gba(0,0,0,0.08);
-    border: 1px solid #cbd5e1;
+    background-color: var(--input-bg);
+    color: var(--text-h);
+    border: 1px solid var(--border);
     border-radius: 8px;
     font-size: 15px;
     box-sizing: border-box;
     padding: 12px;
+    font-family: inherit;
+
+    transition: border-color 0.2s ease,
+                background-color 0.2s ease;
+}
+
+.budget-form input::placeholder {
+    color: var(--text);
+    opacity: 0.8;
+}
+
+.budget-form input:hover,
+.budget-form select:hover {
+    border-color: var(--primary-color);
 }
 
 .budget-form input:focus,
 .budget-form select:focus {
-    outline: none;
-    border-color: #2563eb;
-    box-shadow	:0 0 0 3px rgba(37, 99, 235, 0.15)
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    border-color: var(--primary-color);
 }
 
-.submit-button{
-    background-color: #2563eb;
-    color: #ffffff;
+/* ===== SUBMIT BUTTON ===== */
+
+.budget-form .submit-button {
+    background-color: var(--primary-color);
+    color: var(--bg);
     padding: 12px 16px;
     border: none;
     border-radius: 8px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     width: 100%;
     margin: 8px 0;
+
+    transition: filter 0.2s ease,
+                transform 0.2s ease;
 }
 
-/* Khi rê chuột vào nút Submit, đổi sang xanh đậm */
-.submit-button:hover {
-    background-color: #1d4ed8;
+.budget-form .submit-button:hover {
+    filter: brightness(0.9);
 }
 
-.cancel-button {
-    background-color: #f1f5f9;
-    color: #475569;
-    border: 1px solid #cbd5e1;
+.budget-form .submit-button:active {
+    transform: scale(0.98);
+}
+
+/* ===== CANCEL BUTTON ===== */
+
+.budget-form .cancel-button {
+    background-color: var(--hover-bg);
+    color: var(--text-h);
+    border: 1px solid var(--border);
     padding: 12px 16px;
     border-radius: 8px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     width: 100%;
+
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
 }
 
-.cancel-button:hover{
-    background-color: #e2e8f0;
+.budget-form .cancel-button:hover {
+    background-color: var(--input-bg);
+    border-color: var(--primary-color);
 }
 
-label{
-    font-size: 16px;
-    text-align: left;
-    padding: 3px;
+.budget-form button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 3px;
 }

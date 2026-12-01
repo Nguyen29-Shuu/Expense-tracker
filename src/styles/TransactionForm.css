@@ -1,68 +1,114 @@
-.transaction-form{
-    background-color: aliceblue;
+
+.transaction-form {
+    background-color: var(--card-bg);
     padding: 24px;
-    box-shadow: 0 4px 12px gba(0,0,0,0.08);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
     width: 100%;
+    box-sizing: border-box;
     border-radius: 12px;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
 }
-.form-group{
+
+.transaction-form .form-group {
     display: flex;
     flex-direction: column;
-    gap:8px
+    gap: 8px;
+    margin-bottom: 16px;
 }
+
+/* Label */
+
+.transaction-form label {
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--text-h);
+    padding: 3px;
+}
+
+/* Input & Select */
 
 .transaction-form input,
 .transaction-form select {
     width: 100%;
-    box-shadow: 0 4px 12px gba(0,0,0,0.08);
-    border: 1px solid #cbd5e1;
+    background-color: var(--input-bg);
+    color: var(--text-h);
+    border: 1px solid var(--border);
     border-radius: 8px;
     font-size: 15px;
     box-sizing: border-box;
     padding: 12px;
+    font-family: inherit;
+    transition: border-color 0.2s ease,
+                background-color 0.2s ease;
+}
+
+.transaction-form input::placeholder {
+    color: var(--text);
+    opacity: 0.8;
+}
+
+.transaction-form input:hover,
+.transaction-form select:hover {
+    border-color: var(--primary-color);
 }
 
 .transaction-form input:focus,
 .transaction-form select:focus {
-    outline: none;
-    border-color: #2563eb;
-    box-shadow	:0 0 0 3px rgba(37, 99, 235, 0.15)
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    border-color: var(--primary-color);
 }
 
-.submit-btn{
-    background-color: #2563eb;
-    color: #ffffff;
+/* Submit Button */
+
+.transaction-form .submit-btn {
+    background-color: var(--primary-color);
+    color: var(--bg);
     padding: 12px 16px;
     border: none;
     border-radius: 8px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     width: 100%;
     margin: 8px 0;
+    transition: filter 0.2s ease,
+                transform 0.2s ease;
 }
 
-/* Khi rê chuột vào nút Submit, đổi sang xanh đậm */
-.submit-btn:hover {
-    background-color: #1d4ed8;
+.transaction-form .submit-btn:hover {
+    filter: brightness(0.9);
 }
 
-.cancel-btn {
-    background-color: #f1f5f9;
-    color: #475569;
-    border: 1px solid #cbd5e1;
+.transaction-form .submit-btn:active {
+    transform: scale(0.98);
+}
+
+/* Cancel Button */
+
+.transaction-form .cancel-btn {
+    background-color: var(--hover-bg);
+    color: var(--text-h);
+    border: 1px solid var(--border);
     padding: 12px 16px;
     border-radius: 8px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     width: 100%;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
 }
 
-.cancel-btn:hover{
-    background-color: #e2e8f0;
+.transaction-form .cancel-btn:hover {
+    background-color: var(--input-bg);
+    border-color: var(--primary-color);
 }
 
-label{
-    font-size: 16px;
-    text-align: left;
-    padding: 3px;
+.transaction-form button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 3px;
 }
