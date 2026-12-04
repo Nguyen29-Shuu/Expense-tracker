@@ -16,6 +16,9 @@ import BudgetPage from './views/BudgetsPage';
 import {type Setting,DEFAULT_SETTINGS} from './models/Setting'
 import SettingsPage from './views/SettingsPage'
 
+import { createBackupData,serializeBackupData,downloadBackup } from './utils/backupData';
+
+
 interface BudgetLoadResult{
   budgets: Budget[];
   canSave: boolean;
@@ -452,6 +455,12 @@ function App() {
     }
    },[setting])
 
+   // Backup dữ liệu
+    function handleBackupData(){
+      const backupData=createBackupData(transactions,budgets,setting)
+      const serializedData=serializeBackupData(backupData)
+      downloadBackup(serializedData)
+    }
 
   //Usereffect
   useEffect(()=>{
@@ -521,6 +530,7 @@ function App() {
          element={<SettingsPage 
             settings={setting}
             onUpdateSettings={handleUpdateSettings}
+            onExportBackup={handleBackupData}
           />}
         />
       </Routes>

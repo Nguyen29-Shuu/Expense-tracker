@@ -6,6 +6,7 @@ import '../styles/SettingsPage.css';
 interface SettingsPageProps {
     settings: Setting;
     onUpdateSettings: (newSetting: Setting) => void;
+    onExportBackup: () => void;
 }
 
 function SettingsPage(props: SettingsPageProps) {
@@ -109,6 +110,27 @@ function SettingsPage(props: SettingsPageProps) {
                             </div>
                         </button>
                     ))}
+                </div>
+            </section>
+
+            {/* Backup Data */}
+            <section className="settings-card">
+                <div className="settings-card-header">
+                    <span className="settings-icon">💾</span>
+                    <div>
+                        <h2>Backup Data</h2>
+                        <p>Export your data for backup purposes.</p>
+                    </div>
+                </div>
+
+                <div className="settings-card-body">
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={props.onExportBackup}
+                    >
+                        Export Backup
+                    </button>
                 </div>
             </section>
 
