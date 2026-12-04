@@ -1,21 +1,47 @@
-.navigation{
+.navigation {
     display: flex;
-    gap: 16px;
-    padding: 12px 16px;
-    border-radius: 10px;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
-.navigation a{
+.navigation a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     text-decoration: none;
-    padding: 10px 18px;
+    padding: 10px 20px;
     border-radius: 8px;
+
     color: var(--text);
+    font-size: 14px;
     font-weight: 500;
-    transition: 0.2s;
+    white-space: nowrap;
+
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
 }
 
+/* Hover */
+.navigation a:hover {
+    background-color: var(--hover-bg);
+    color: var(--primary-color);
+}
+
+/* Trang đang được chọn */
 .navigation a.active {
-    background-color:var(--card-bg);
-    color: var(--text);
+    background-color: var(--primary-color);
+    color: #ffffff;
     font-weight: 600;
+}
+
+/* Keyboard accessibility */
+.navigation a:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
 }
