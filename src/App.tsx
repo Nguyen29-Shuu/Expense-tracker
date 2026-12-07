@@ -16,8 +16,16 @@ import BudgetPage from './views/BudgetsPage';
 import {type Setting,DEFAULT_SETTINGS} from './models/Setting'
 import SettingsPage from './views/SettingsPage'
 
-import { createBackupData,serializeBackupData,downloadBackup } from './utils/backupData';
+import { createBackupData,serializeBackupData,downloadBackup, readBackupFile } from './utils/backupData';
+import type { DataBackup } from './models/DataBackup';
+import { validateBackupData } from './utils/validateBackupData';
 
+import ImportConfirmationModal from './components/ImportConfirmationModal';
+
+
+import { saveRecoveryBackup } from './utils/recoveryBackup';
+
+import { restoreBackupSafely } from './utils/restoreBackup';
 
 interface BudgetLoadResult{
   budgets: Budget[];
@@ -28,6 +36,9 @@ interface BudgetLoadResult{
 
 
 function App() {
+  const [storageLocked, setStorageLocked] =
+    useState<boolean>(false);
+  
   
   const [transactions, setTransactions] = useState<Transaction[]>(()=>{
     //Đọc dữ liệu từ local storage
@@ -151,6 +162,10 @@ function App() {
   function setBudgets(
     newBudgets: React.SetStateAction<Budget[]>
     ) {
+        if (storageLocked) {
+            alert("Hệ thống đang khóa ghi dữ liệu!");
+            return;
+        }
         setBudgetData((prev)=>({
           ...prev,
           budgets:typeof newBudgets==="function"
@@ -190,6 +205,9 @@ function App() {
   }
 
     useEffect(() => {
+      if (storageLocked) {
+          return;
+      }
       if (!budgetData.canSave || budgetData.needsBackup) {
           return;
       }
@@ -205,12 +223,13 @@ function App() {
   }, [
       budgetData.budgets,
       budgetData.canSave,
-      budgetData.needsBackup
+      budgetData.needsBackup,storageLocked
   ]);
 
   useEffect(()=>{
-    if(!budgetData.needsBackup)
-      return;
+    if (storageLocked || !budgetData.needsBackup) {
+        return;
+    }
     try{
       const budgetsRoot=localStorage.getItem("Budgets");
       if (budgetsRoot === null) {
@@ -230,11 +249,15 @@ function App() {
     {
       console.log(error)
     }
-  },[budgetData.needsBackup])
+  },[budgetData.needsBackup,storageLocked])
 
 
   function handleAddBudget(category:string, limit:number, month:string):boolean{
     
+    if (storageLocked) {
+        alert("Hệ thống đang khóa ghi dữ liệu!");
+        return false;
+    }
     if(!budgetData.canSave || budgetData.needsBackup){
       alert("Dữ liệu ngân sách chưa an toàn để lưu!")
       return false;
@@ -278,6 +301,10 @@ function App() {
   }
 
   function handleUpdateBudget(id:string, category:string, limit:number, month:string){
+    if (storageLocked) {
+        alert("Hệ thống đang khóa ghi dữ liệu!");
+        return;
+    }
     if(!budgetData.canSave || budgetData.needsBackup){
       alert("Dữ liệu ngăn sách chưa an toàn để cập nhật!");
       return;
@@ -312,6 +339,10 @@ function App() {
   }
 
   function handleDeleteBudget(id:string){
+    if (storageLocked) {
+        alert("Hệ thống đang khóa ghi dữ liệu!");
+        return;
+    }
     if(!budgetData.canSave || budgetData.needsBackup){
       alert("Dữ liệu chưa an toàn để xóa!")
       return
@@ -330,6 +361,10 @@ function App() {
     type: 'income' | 'expense',
     category:string
   ) {
+    if (storageLocked) {
+        alert("Hệ thống đang khóa ghi dữ liệu!");
+        return;
+    }
     const newTransaction: Transaction = {
       id: crypto.randomUUID(),
       title,
@@ -343,6 +378,10 @@ function App() {
   }
 
   const handleDeleteTransaction= (id:string)=>{
+    if (storageLocked) {
+        alert("Hệ thống đang khóa ghi dữ liệu!");
+        return;
+    }
     // Gọi setTransactions
     setTransactions((prevTransaction)=>
     // Sử dụng previousTransactions.filter()
@@ -362,6 +401,10 @@ function App() {
   }
   
   function handleUpdateTransaction(id:string, title:string, amount:number, type:'income'|'expense',category:string){
+    if (storageLocked) {
+        alert("Hệ thống đang khóa ghi dữ liệu!");
+        return;
+    }
     setTransactions((pervTransaction)=>
       pervTransaction.map((transaction)=>
         transaction.id===id?{
@@ -405,6 +448,10 @@ function App() {
   const [setting, setsetting]=useState<Setting>(()=>LoadSetting());
 
   function handleUpdateSettings(newSetting:Setting){
+    if (storageLocked) {
+        alert("Hệ thống đang khóa ghi dữ liệu!");
+        return;
+    }
     setsetting(newSetting)
   }
 
@@ -444,6 +491,9 @@ function App() {
       return DEFAULT_SETTINGS
    }
    useEffect(()=>{
+    if(storageLocked){
+      return
+    }
     try{
       localStorage.setItem(
         "Settings",JSON.stringify(setting)
@@ -453,7 +503,7 @@ function App() {
     {
       console.log(error)
     }
-   },[setting])
+   },[setting,storageLocked]);
 
    // Backup dữ liệu
     function handleBackupData(){
@@ -462,12 +512,133 @@ function App() {
       downloadBackup(serializedData)
     }
 
+    const [pendingBackup, setPendingBackup] =
+    useState<DataBackup | null>(null);
+
+    const [importError, setImportError] =
+        useState<string | null>(null);
+    
+    async function handleImportBackup(
+        file: File
+    ): Promise<void> {
+
+        // 1. Reset lỗi và pendingBackup cũ
+      setImportError(null);
+      setPendingBackup(null);
+        try {
+
+            // 2. Đọc dữ liệu từ file
+            const backupData = await readBackupFile(file);
+            // 3. Kiểm tra dữ liệu bằng validateBackupData()
+            // 4. Nếu không hợp lệ:
+            if (!validateBackupData(backupData)) {
+                setImportError("Dữ liệu backup không hợp lệ.");
+                //    Kết thúc hàm
+                return;
+            }  
+            // 5. Nếu hợp lệ:
+            else{
+              //    Cập nhật pendingBackup
+              setPendingBackup(backupData)
+            }
+            
+
+        } catch (error) {
+            // 6. Xử lý lỗi đọc file hoặc JSON
+            console.error("Lỗi khi đọc file backup:", error);
+            setImportError("Lỗi khi đọc file backup.");
+        }
+    }
+  
+  function handleCancelImport(): void {
+    // Đặt pendingBackup về null
+    setPendingBackup(null);
+    // Đặt importError về null
+    setImportError(null);
+  }
+
+  function handleConfirmImport(): void {
+    if (storageLocked) {
+      setImportError(
+          "Hệ thống đang khóa ghi dữ liệu để bảo vệ dữ liệu hiện tại."
+      );
+      return;
+    }
+    if (!pendingBackup) {
+        return;
+    }
+
+    if (!budgetData.canSave || budgetData.needsBackup) {
+      setImportError("Dữ liệu ngân sách chưa an toàn để nhập!");
+      return;
+    }
+    const currentBackup = createBackupData(
+    transactions,
+    budgets,
+    setting
+    );
+    if (!validateBackupData(currentBackup)) {
+      setImportError("Dữ liệu hiện tại không hợp lệ. Không thể lưu dữ liệu backup.");
+      return;
+    }
+    const backupSuccess = saveRecoveryBackup(currentBackup);
+    if(backupSuccess===false){
+        setImportError("Không thể lưu dữ liệu backup vào LocalStorage. Vui lòng thử lại.");
+        return;
+    }
+    const restoreResult = restoreBackupSafely(pendingBackup);
+    if(restoreResult.status==="failed"){
+      setImportError(
+          "Nhập dữ liệu thất bại. Dữ liệu cũ vẫn được bảo toàn."
+      );
+      return;
+    }
+    if (restoreResult.status === "rollback-failed") {
+        setStorageLocked(true);
+        setPendingBackup(null);
+
+        setImportError(
+            "Khôi phục dữ liệu thất bại. " +
+            "Hệ thống đã khóa chức năng lưu để bảo vệ dữ liệu. " +
+            "Bản Recovery Backup vẫn được giữ lại."
+        );
+
+        return;
+    }
+    if(restoreResult.status==="success"){
+      setTransactions(pendingBackup.transactions)
+      setBudgets(pendingBackup.budgets)
+      setsetting(pendingBackup.settings)
+      setEditingBudget(null)
+      setEditingTransaction(null)
+    }
+    console.log("Dữ liệu backup:", pendingBackup);
+    alert("Khôi phục dữ liệu thành công!");
+    setPendingBackup(null);
+    setImportError(null);
+
+  }
+
+
+
+  
+  
+
   //Usereffect
-  useEffect(()=>{
-    //Local Storage
-    localStorage.setItem(
-      "Transactions",JSON.stringify(transactions) );
-  },[transactions])
+  useEffect(() => {
+      if (storageLocked) {
+          return;
+      }
+
+      try {
+          localStorage.setItem(
+              "Transactions",
+              JSON.stringify(transactions)
+          );
+      } catch (error) {
+          console.error("Không thể lưu giao dịch:", error);
+      }
+  }, [transactions, storageLocked]);
 
   //
   useEffect(()=>{
@@ -531,10 +702,28 @@ function App() {
             settings={setting}
             onUpdateSettings={handleUpdateSettings}
             onExportBackup={handleBackupData}
+            onImportBackup={handleImportBackup}
           />}
         />
+
       </Routes>
-      
+      {
+          pendingBackup && (
+            <ImportConfirmationModal
+              backupData={pendingBackup}
+              onConfirm={handleConfirmImport}
+              onCancel={handleCancelImport}
+            />
+          )
+        }
+        {
+          importError && (
+            <div className="import-error">
+              <p>{importError}</p>
+              <button onClick={handleCancelImport}>Đóng</button>
+            </div>
+          )
+        }
     </div>
 
 

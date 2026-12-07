@@ -7,9 +7,25 @@ interface SettingsPageProps {
     settings: Setting;
     onUpdateSettings: (newSetting: Setting) => void;
     onExportBackup: () => void;
+    onImportBackup: (file: File) => void;
 }
 
-function SettingsPage(props: SettingsPageProps) {
+    function SettingsPage(props: SettingsPageProps) {
+        function handleFileChange(
+        event: React.ChangeEvent<HTMLInputElement>
+    ): void {
+        // 1. Lấy file người dùng chọn
+        const file = event.target.files?.[0];
+
+        // 2. Kiểm tra file có tồn tại không
+        if (!file) return;
+
+        // 3. Gọi props.onImportBackup(file)
+        props.onImportBackup(file);
+
+        // 4. Reset giá trị input
+        event.target.value = '';
+    }
     return (
         <div className="settings-page">
 
@@ -137,7 +153,11 @@ function SettingsPage(props: SettingsPageProps) {
             <div className="settings-footer">
                 Changes are saved automatically on this device.
             </div>
-
+            <input
+                type="file"
+                accept=".json,application/json"
+                onChange={handleFileChange}
+            />
         </div>
     );
 }
