@@ -23,9 +23,11 @@ import { validateBackupData } from './utils/validateBackupData';
 import ImportConfirmationModal from './components/ImportConfirmationModal';
 
 
-import { saveRecoveryBackup } from './utils/recoveryBackup';
+import { saveRecoveryBackup,loadRecoveryBackup } from './utils/recoveryBackup';
 
 import { restoreBackupSafely } from './utils/restoreBackup';
+
+import { loadStorageLock,saveStorageLock,clearStorageLock} from './utils/storageLock';
 
 interface BudgetLoadResult{
   budgets: Budget[];
@@ -37,7 +39,7 @@ interface BudgetLoadResult{
 
 function App() {
   const [storageLocked, setStorageLocked] =
-    useState<boolean>(false);
+      useState<boolean>(() => loadStorageLock());
   
   
   const [transactions, setTransactions] = useState<Transaction[]>(()=>{
@@ -586,12 +588,27 @@ function App() {
         setImportError("Không thể lưu dữ liệu backup vào LocalStorage. Vui lòng thử lại.");
         return;
     }
-    const restoreResult = restoreBackupSafely(pendingBackup);
-    if(restoreResult.status==="failed"){
-      setImportError(
-          "Nhập dữ liệu thất bại. Dữ liệu cũ vẫn được bảo toàn."
-      );
+
+    const lockSuccess=saveStorageLock();
+    if(!lockSuccess){
+      setImportError("Không thể thiết lập khóa bảo vệ dữ liệu");
       return;
+    }
+    const restoreResult = restoreBackupSafely(pendingBackup);
+    if (restoreResult.status === "failed") {
+        const unlockSuccess = unlockStorage();
+
+        setPendingBackup(null);
+
+        if (!unlockSuccess) {
+            setImportError("Không thể mở khóa hệ thống.");
+            return;
+        }
+
+        setImportError(
+            "Nhập dữ liệu thất bại. Dữ liệu cũ vẫn được bảo toàn."
+        );
+        return;
     }
     if (restoreResult.status === "rollback-failed") {
         setStorageLocked(true);
@@ -611,12 +628,84 @@ function App() {
       setsetting(pendingBackup.settings)
       setEditingBudget(null)
       setEditingTransaction(null)
+
+      const unlockSuccess = unlockStorage();
+      if (!unlockSuccess) {
+          setPendingBackup(null);
+          setImportError(
+              "Dữ liệu đã được nhập nhưng không thể mở khóa hệ thống."
+          );
+          return;
+      }
     }
     console.log("Dữ liệu backup:", pendingBackup);
     alert("Khôi phục dữ liệu thành công!");
     setPendingBackup(null);
     setImportError(null);
 
+  }
+
+  function unlockStorage(): boolean {
+      const clearSuccess = clearStorageLock();
+
+      if (clearSuccess) {
+          setStorageLocked(false);
+          return true;
+      } else {
+          setStorageLocked(true);
+          return false;
+      }
+  }
+
+  function handleRecoverData():void{
+    if(!storageLocked){
+      return
+    }
+    const recoveryBackup=loadRecoveryBackup()
+    if (!recoveryBackup) {
+        setImportError("Không tìm thấy bản sao lưu phục hồi hợp lệ.");
+        return;
+    }
+    const lockSuccess=saveStorageLock();
+    if(!lockSuccess){
+      setImportError("Không thể thiết lập khóa bảo vệ dữ liệu");
+      return;
+    }
+
+    const restoreResult=restoreBackupSafely(recoveryBackup)
+    if (restoreResult.status !== "success") {
+        setStorageLocked(true);
+        setImportError(
+            "Phục hồi dữ liệu thất bại. Hệ thống vẫn đang bị khóa."
+        );
+        return;
+    }
+
+    setTransactions(recoveryBackup.transactions);
+
+    setBudgetData({
+        budgets: recoveryBackup.budgets,
+        canSave: true,
+        needsBackup: false
+    });
+
+    setsetting(recoveryBackup.settings);
+
+    setEditingBudget(null);
+    setEditingTransaction(null);
+    setPendingBackup(null);
+
+    const unlockSuccess = unlockStorage();
+
+    if (!unlockSuccess) {
+        setImportError(
+            "Dữ liệu đã được phục hồi nhưng không thể mở khóa hệ thống."
+        );
+        return;
+    }
+
+    setImportError(null);
+    alert("Phục hồi dữ liệu thành công!");
   }
 
 
@@ -655,6 +744,21 @@ function App() {
 
       {/* THANH ĐIỀU HƯỚNG */}
       <Navigation/>
+
+      {storageLocked && (
+          <div className="storage-lock-warning">
+              <h3>Hệ thống đang khóa dữ liệu</h3>
+
+              <p>
+                  Dữ liệu có thể chưa được phục hồi hoàn toàn.
+                  Vui lòng phục hồi bản sao lưu để tiếp tục sử dụng.
+              </p>
+
+              <button onClick={handleRecoverData}>
+                  Phục hồi dữ liệu
+              </button>
+          </div>
+      )}
       {/* THÊM ROUTES  */}
       <Routes>
         <Route path="/" 

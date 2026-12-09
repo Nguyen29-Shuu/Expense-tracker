@@ -27,7 +27,7 @@ function TransactionForm(props:TransactionFormProps){
     const [category, setcategory]=useState<string>('')
 
     function handleSubmit(e:FormEvent<HTMLFormElement>){
-        const numericAmount=Number(amount.replace(/\s/g,""))
+        const numericAmount = Number(amount);
         e.preventDefault();
         if(!title.trim()){
             alert("Vui lòng nhập lại tên giao dịch !")
@@ -64,13 +64,14 @@ function TransactionForm(props:TransactionFormProps){
         setcategory('')
     }
 
-    function handleAmountChange(value:string){
-        const numericValue=value.replace(/\D/g,"")
-        if(numericValue===''){
-            setAmount('')
-            return
+    function handleAmountChange(value: string) {
+        const pattern = props.currency === "VND"
+            ? /^\d*$/
+            : /^\d*(\.\d{0,2})?$/;
+
+        if (pattern.test(value)) {
+            setAmount(value);
         }
-        setAmount(formatCurrency(Number(numericValue),props.currency))
     }
 
     useEffect(()=>{
@@ -99,7 +100,7 @@ function TransactionForm(props:TransactionFormProps){
             <div className='form-group'>
                 <label htmlFor="Amount">Amount</label>
                 <input type="text" name="Amount" id="Amount" placeholder="0" 
-                    inputMode="numeric"
+                    inputMode={props.currency === "VND" ? "numeric" : "decimal"}
                     value={amount}
                     onChange={(e) => handleAmountChange(e.target.value)}
                 />

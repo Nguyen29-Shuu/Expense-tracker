@@ -1,117 +1,477 @@
+/* =====================================
+   BUDGETS PAGE
+===================================== */
 
-/* ===== PROGRESS BAR ===== */
+.budgets-page {
+    --budget-blue: #2563eb;
+    --budget-green: #22c55e;
+    --budget-yellow: #eab308;
+    --budget-red: #ef4444;
 
-.progress-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
     width: 100%;
-    height: 12px;
-    background-color: var(--hover-bg);
-    border-radius: 999px;
-    overflow: hidden;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
-.progress {
-    height: 100%;
-    background-color: var(--success-color);
-    border-radius: 999px;
-    transition: width 0.3s ease,
-                background-color 0.2s ease;
-}
-
-/* ===== BUDGET CARD ===== */
-
-.budget-card {
-    background-color: var(--card-bg);
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
-    color: var(--text);
-    transition: background-color 0.2s ease,
-                border-color 0.2s ease;
-}
-
-.budget-card h3 {
+.budgets-page > h1 {
+    margin: 4px 0 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
     color: var(--text-h);
 }
 
-.budget-section {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+.budgets-page > p {
+    margin: -12px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    opacity: 0.8;
 }
 
-.budget-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
 
-.content-section.budget-content {
-    width: 100%;
-    max-width: none;
-    grid-template-columns: 1fr;
-    gap: 20px;
-}
+/* =====================================
+   FILTER SECTION
+===================================== */
 
-.budget-card .delete-btn {
-    margin-left: 10px;
-}
-
-/* ===== BUDGET FILTER ===== */
-
-.filter-section {
+.budgets-page .filter-section {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
     gap: 16px;
 
     padding: 16px 20px;
-    margin-bottom: 24px;
 
-    background-color: var(--card-bg);
+    background: var(--card-bg);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow);
     border-radius: 12px;
-
-    transition: background-color 0.2s ease,
-                border-color 0.2s ease;
 }
 
-.filter-section label {
+.budgets-page .filter-section label {
     font-size: 14px;
     font-weight: 600;
     color: var(--text-h);
     white-space: nowrap;
 }
 
-.filter-section select {
-    width: 210px;
-    max-width: 100%;
-    padding: 11px 36px 11px 14px;
+.budgets-page .filter-section select {
+    min-width: 200px;
+    padding: 11px 14px;
 
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-h);
-
-    background-color: var(--input-bg);
     border: 1px solid var(--border);
     border-radius: 8px;
 
+    background: var(--card-bg);
+    color: var(--text);
+
+    font-family: inherit;
+    font-size: 14px;
+
     cursor: pointer;
-    box-sizing: border-box;
+    outline: none;
 
-    transition: border-color 0.2s ease,
-                background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-.filter-section select:hover {
-    border-color: var(--primary-color);
+.budgets-page .filter-section select:hover {
+    border-color: var(--budget-blue);
 }
 
-.filter-section select:focus-visible {
-    border-color: var(--primary-color);
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
+.budgets-page .filter-section select:focus {
+    border-color: var(--budget-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+
+/* =====================================
+   BUDGET CONTENT
+===================================== */
+
+.budgets-page .budget-content {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+
+/* =====================================
+   BUDGET GRID
+===================================== */
+
+.budgets-page .budget-section {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+
+    gap: 18px;
+
+    width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+.budgets-page .budget-section > div {
+    min-width: 0;
+    display: flex;
+}
+
+
+/* =====================================
+   BUDGET CARD
+===================================== */
+
+.budgets-page .budget-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    flex: 1;
+    min-width: 0;
+
+    padding: 22px;
+
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.budgets-page .budget-card:hover {
+    transform: translateY(-3px);
+
+    border-color: rgba(37, 99, 235, 0.4);
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+
+/* =====================================
+   BUDGET CARD HEADER
+===================================== */
+
+.budgets-page .budget-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding-bottom: 14px;
+    margin-bottom: 2px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.budgets-page .budget-header h3 {
+    margin: 0;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    color: var(--text-h);
+    text-transform: capitalize;
+
+    overflow-wrap: anywhere;
+}
+
+.budgets-page .budget-header p {
+    margin: 0;
+
+    padding: 6px 10px;
+
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--budget-blue);
+
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =====================================
+   BUDGET INFORMATION
+===================================== */
+
+.budgets-page .budget-card > p {
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   PROGRESS BAR
+===================================== */
+
+.budgets-page .progress-bar {
+    width: 100%;
+    height: 10px;
+
+    margin-top: 6px;
+
+    background: var(--border);
+    border-radius: 999px;
+
+    overflow: hidden;
+}
+
+.budgets-page .progress {
+    height: 100%;
+
+    border-radius: 999px;
+
+    transition:
+        width 0.5s ease,
+        background-color 0.3s ease;
+}
+
+/* Chuẩn hóa màu từ inline style hiện tại */
+
+.budgets-page .progress[style*="green"] {
+    background-color: var(--budget-green) !important;
+}
+
+.budgets-page .progress[style*="yellow"] {
+    background-color: var(--budget-yellow) !important;
+}
+
+.budgets-page .progress[style*="red"] {
+    background-color: var(--budget-red) !important;
+}
+
+
+/* =====================================
+   BUDGET STATUS
+===================================== */
+
+.budgets-page .progress-bar + p {
+    margin-bottom: 6px;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Status tương ứng với màu progress */
+
+.budgets-page .progress-bar:has(
+    .progress[style*="green"]
+) + p {
+    color: var(--budget-green);
+}
+
+.budgets-page .progress-bar:has(
+    .progress[style*="yellow"]
+) + p {
+    color: var(--budget-yellow);
+}
+
+.budgets-page .progress-bar:has(
+    .progress[style*="red"]
+) + p {
+    color: var(--budget-red);
+}
+
+
+/* =====================================
+   ACTION BUTTONS
+===================================== */
+
+.budgets-page .budget-card .edit-btn,
+.budgets-page .budget-card .delete-btn {
+    width: 100%;
+    padding: 11px 14px;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.15s ease,
+        border-color 0.2s ease;
+}
+
+.budgets-page .budget-card .edit-btn {
+    margin-top: auto;
+
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--budget-blue);
+
+    border-color: rgba(37, 99, 235, 0.15);
+}
+
+.budgets-page .budget-card .edit-btn:hover {
+    background: var(--budget-blue);
+    color: #ffffff;
+}
+
+.budgets-page .budget-card .delete-btn {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--budget-red);
+
+    border-color: rgba(239, 68, 68, 0.15);
+}
+
+.budgets-page .budget-card .delete-btn:hover {
+    background: var(--budget-red);
+    color: #ffffff;
+}
+
+.budgets-page .budget-card button:active {
+    transform: scale(0.98);
+}
+
+.budgets-page .budget-card button:focus-visible {
+    outline: 2px solid var(--budget-blue);
+    outline-offset: 3px;
+}
+
+
+/* =====================================
+   EMPTY STATE
+===================================== */
+
+.budgets-page .budget-section > p {
+    grid-column: 1 / -1;
+
+    margin: 0;
+    padding: 50px 20px;
+
+    background: var(--card-bg);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+
+    text-align: center;
+    font-size: 14px;
+
+    color: var(--text);
+}
+
+
+/* =====================================
+   DARK MODE
+===================================== */
+
+[data-theme="dark"] .budgets-page {
+    --budget-blue: #60a5fa;
+    --budget-green: #4ade80;
+    --budget-yellow: #facc15;
+    --budget-red: #f87171;
+}
+
+[data-theme="dark"] .budgets-page .budget-card {
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="dark"] .budgets-page .budget-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="dark"] .budgets-page .edit-btn:hover {
+    background: #2563eb;
+}
+
+[data-theme="dark"] .budgets-page .delete-btn:hover {
+    background: #dc2626;
+}
+
+
+/* =====================================
+   RESPONSIVE - TABLET
+===================================== */
+
+@media (max-width: 900px) {
+    .budgets-page {
+        gap: 16px;
+    }
+
+    .budgets-page .budget-section {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .budgets-page .budget-card {
+        padding: 18px;
+    }
+}
+
+
+/* =====================================
+   RESPONSIVE - MOBILE
+===================================== */
+
+@media (max-width: 600px) {
+    .budgets-page {
+        gap: 14px;
+    }
+
+    .budgets-page > h1 {
+        font-size: 24px;
+    }
+
+    .budgets-page .budget-section {
+        grid-template-columns: 1fr;
+    }
+
+    .budgets-page .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+
+        padding: 14px;
+    }
+
+    .budgets-page .filter-section select {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .budgets-page .budget-card {
+        padding: 16px;
+    }
+
+    .budgets-page .budget-header h3 {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .budgets-page *,
+    .budgets-page *::before,
+    .budgets-page *::after {
+        transition: none;
+    }
 }

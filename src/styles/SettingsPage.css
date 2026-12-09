@@ -390,3 +390,119 @@
     transform: none;
     box-shadow: none;
 }
+
+/* =========================
+   IMPORT BACKUP
+========================= */
+
+.settings-import {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    margin-top: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s ease;
+}
+
+.settings-import-info h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-h);
+}
+
+.settings-import-info p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+}
+
+/* File Input */
+
+.settings-file-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.2s ease,
+                background 0.2s ease;
+}
+
+.settings-file-input:hover {
+    border-color: #3b82f6;
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.settings-file-input:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 3px;
+}
+
+/* Choose File Button */
+
+.settings-file-input::file-selector-button {
+    padding: 10px 16px;
+    margin-right: 12px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.settings-file-input::file-selector-button:hover {
+    background: #1d4ed8;
+}
+
+/* =========================
+   SETTINGS FOOTER
+========================= */
+
+.settings-footer {
+    margin-top: 24px;
+    padding: 18px 12px;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+    opacity: 0.75;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 600px) {
+    .settings-import {
+        padding: 16px;
+    }
+
+    .settings-file-input {
+        font-size: 12px;
+    }
+
+    .settings-file-input::file-selector-button {
+        padding: 9px 12px;
+        margin-right: 8px;
+        font-size: 12px;
+    }
+
+    .settings-footer {
+        font-size: 11px;
+    }
+}

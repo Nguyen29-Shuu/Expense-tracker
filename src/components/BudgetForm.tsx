@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { type Budget} from '../models/Budget';
 import '../styles/BudgetForm.css'
 import type { Currency } from '../models/Setting';
-import formatCurrency from '../utils/formatCurrency';
 
 interface BudgetFormProps{
     onAddBudget:(category:string, limit:number, month:string)=>boolean;
@@ -29,7 +28,7 @@ function BudgetForm(props:BudgetFormProps){
             return
         }
         const numericAmount = Number(limit);
-        if(!Number.isFinite(numericAmount) || numericAmount<=0){
+        if (!Number.isSafeInteger(numericAmount) || numericAmount <= 0) {
             alert("Vui lòng nhập số tiền");
             return;
         }
@@ -63,24 +62,15 @@ function BudgetForm(props:BudgetFormProps){
         setMonth("")
     }
     function handleLimitChange(value: string) {
-        const numericValue = value.replace(/\D/g, "");
-
-        if (numericValue === "") {
-            setLimit("");
-            return;
+        if (/^\d*$/.test(value)) {
+            setLimit(value);
         }
-
-        setLimit(
-            Number(numericValue)
-                .toLocaleString("vi-VN")
-                .replaceAll(".", " ")
-        );
     }
 
     useEffect(() => {
         if (props.editingBudget !== null) {
             setCategory(props.editingBudget.category);
-            setLimit(formatCurrency(props.editingBudget.limit,props.currency));
+            setLimit(String(props.editingBudget.limit));
             setMonth(props.editingBudget.month);
         } else {
             setCategory("");

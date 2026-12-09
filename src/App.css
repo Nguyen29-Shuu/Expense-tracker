@@ -47,3 +47,41 @@
   font-weight: 600;
   
 }
+
+
+
+.storage-lock-warning {
+    padding: 16px 20px;
+    margin: 16px 0;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid #ef4444;
+    border-radius: 12px;
+}
+
+.storage-lock-warning h3 {
+    color: #ef4444;
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+
+.storage-lock-warning p {
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 12px;
+    line-height: 1.6;
+}
+
+.storage-lock-warning button {
+    padding: 10px 18px;
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.storage-lock-warning button:hover {
+    background: #b91c1c;
+}

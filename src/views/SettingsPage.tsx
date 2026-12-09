@@ -150,14 +150,23 @@ interface SettingsPageProps {
                 </div>
             </section>
 
+            <div className="settings-import">
+                <div className="settings-import-info">
+                    <h3>Import Backup</h3>
+                    <p>Restore your data from a JSON backup file.</p>
+                </div>
+
+                <input
+                    className="settings-file-input"
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={handleFileChange}
+                />
+            </div>
+
             <div className="settings-footer">
                 Changes are saved automatically on this device.
             </div>
-            <input
-                type="file"
-                accept=".json,application/json"
-                onChange={handleFileChange}
-            />
         </div>
     );
 }

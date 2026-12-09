@@ -50,7 +50,7 @@ function BudgetsPage(props:BudgetsPageProps){
         );   
     
     return(
-        <div>
+        <div className="budgets-page">
             <BudgetForm onAddBudget={props.onAddBudget} editingBudget={props.editingBudget} 
                  onUpdateBudget={props.onUpdateBudget}
                  onCancelEditBudget={props.onCancelEditBudget}
